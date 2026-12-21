@@ -1,15 +1,37 @@
 import React from 'react'
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { BACKEND_URL } from "../utils/utils";
 
 export default function Login() {
 const [email, setEmail] = React.useState('');
 const [password, setPassword] = React.useState('');
 
-const handlesubmit = (e) => {
+const handlesubmit = async (e) => {
     e.preventDefault();
-    console.log("Email:", email);
-    console.log("Password:", password);
-  }
+    try {
+      const response = await axios(`${BACKEND_URL}/users/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        data: { email, password },
+      });
+
+      if (response.status === 200) {
+        // Login successful, redirect to home page or show success message
+        console.log("Login successful");
+        toast.success(response.data.message);
+      } else {      
+        // Handle error response from the server
+        const data = response.data;
+        console.error(data.message || "Login failed");
+      }
+    } catch (error) {
+      console.error("Error during login:", error);
+    }
+  };
 
 
   return (
