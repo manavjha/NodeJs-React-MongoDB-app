@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { BACKEND_URL } from '../../utils/utils';
+import { BACKEND_URL } from './utils/utils';
 
 export default function Signup() {
     const [firstName, setFirstName] = useState("");
