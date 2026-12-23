@@ -16,7 +16,7 @@ export const getAllUsers = async (req, res) => {
       message: "Users fetched successfully",
       users,
     });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ message: "Unable to fetch users" });
   }
 };
@@ -30,17 +30,11 @@ export const Signup = async (req, res) => {
     if (!normalizedName || !normalizedEmail || typeof password !== "string") {
       return res.status(400).json({ message: "Name, email and password are required" });
     }
-
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({ message: "Please provide a valid email address" });
     }
-
-    if (password.length < 8) {
-      return res.status(400).json({ message: "Password must be at least 8 characters long" });
-    }
-
-    if (password.length > 72) {
-      return res.status(400).json({ message: "Password must be 72 characters or fewer" });
+    if (password.length < 8 || password.length > 72) {
+      return res.status(400).json({ message: "Password must be between 8 and 72 characters" });
     }
 
     const existingUser = await User.findOne({ email: normalizedEmail }).select("_id");
@@ -79,7 +73,8 @@ export const login = async (req, res) => {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    const user = await User.findOne({ email: normalizedEmail });
+    // Password is excluded by default in the schema, so explicitly select it for comparison.
+    const user = await User.findOne({ email: normalizedEmail }).select("+password");
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
@@ -104,7 +99,7 @@ export const login = async (req, res) => {
       expiresIn: 900,
       user: publicUser(user),
     });
-  } catch (error) {
+  } catch {
     return res.status(500).json({ message: "Unable to log in" });
   }
 };
