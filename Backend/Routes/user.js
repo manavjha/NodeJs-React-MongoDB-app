@@ -1,16 +1,14 @@
 import express from "express";
-import { Signup, getAllUsers, login} from "../Controllers/userController.js";
-import auth from "../middleware/auth.js";
+import { Signup, getAllUsers, login } from "../Controllers/userController.js";
+import auth, { authorizeRoles } from "../middleware/auth.js";
+
 const router = express.Router();
 
-// Define routes for user-related operations
-router.get("/users",auth, getAllUsers);
-// signup route
-router.post("/users/signup",auth,Signup);
-// login route
-router.post("/users/login",auth,login); /*
-router.get("/users/:id",auth ,getUserById);/* 
-router.put("/users/:id",auth, updateUserById);
-router.delete("/users/:id",auth, deleteUserById); */
+// Public routes: users must be able to register and log in without a JWT.
+router.post("/users/signup", Signup);
+router.post("/users/login", login);
+
+// Private, admin-only route.
+router.get("/users", auth, authorizeRoles("admin"), getAllUsers);
 
 export default router;
